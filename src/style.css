@@ -1,0 +1,13 @@
+#left{
+  width: 300px;
+}
+
+.tbl{
+  border-collapse: collapse;
+}
+
+.tbl td{
+  border: 1px solid grey;
+  padding: 5px;
+  font-size: 16px;
+}

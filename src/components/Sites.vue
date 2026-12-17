@@ -64,7 +64,7 @@
         
         <tr v-for="s in data.sites">
             
-            <td>{{ s.url }}</td>
+            <td><RouterLink :to="'/results/'+s.id">{{ s.url }}</RouterLink></td>
             <td>{{ s.user_email }}</td>
             <td>{{ s.last_checks && s.last_checks['152'] ? s.last_checks['152'] : '' }}</td>
             <td>{{ s.last_checks && s.last_checks['sec'] ? s.last_checks['sec'] : '' }}</td>

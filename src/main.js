@@ -10,6 +10,8 @@ import Sites from './components/Sites.vue'
 import Users from './components/Users.vue'
 import Orders from './components/Orders.vue'
 import Prices from './components/Prices.vue'
+import Results from './components/Results.vue'
+import Checklist from './components/Checklist.vue'
 
 
 
@@ -30,6 +32,8 @@ const routes = [
   { path: '/users', component: Users, meta: { requiresAuth: true } },
   { path: '/orders', component: Orders, meta: { requiresAuth: true } },
   { path: '/prices', component: Prices, meta: { requiresAuth: true } },
+  { path: '/results/:site_id', component: Results, meta: { requiresAuth: true } },
+  { path: '/checklist/:result_token', component: Checklist, meta: { requiresAuth: false } },
 
   
   //{ path: '/', component: Items, meta: { requiresAuth: true } },
@@ -53,15 +57,10 @@ const router = createRouter({
   routes,
 })
 
-const short_check_pattern = /\/checklist\/.*/
-console.log(location.pathname)
-console.log(short_check_pattern.test(location.pathname))
-if(!short_check_pattern.test(location.pathname)){
+
     router.beforeEach((to, from) => auth(to,from))
     createApp(App).use(router).mount('#app')
-} else {
-    createApp(Checklist).use(router).mount('#app')
-}
+
 
 
 

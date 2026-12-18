@@ -12,6 +12,7 @@ import Orders from './components/Orders.vue'
 import Prices from './components/Prices.vue'
 import Results from './components/Results.vue'
 import Checklist from './components/Checklist.vue'
+import Log from './components/Log.vue'
 
 
 
@@ -33,7 +34,8 @@ const routes = [
   { path: '/orders', component: Orders, meta: { requiresAuth: true } },
   { path: '/prices', component: Prices, meta: { requiresAuth: true } },
   { path: '/results/:site_id', component: Results, meta: { requiresAuth: true } },
-  { path: '/checklist/:result_token', component: Checklist, meta: { requiresAuth: false } },
+  { path: '/checklist/:result_token', component: Checklist, meta: { requiresAuth: true } },
+  { path: '/log', component: Log, meta: { requiresAuth: true } },
 
   
   //{ path: '/', component: Items, meta: { requiresAuth: true } },

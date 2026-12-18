@@ -32,6 +32,10 @@
     </div>
 
     <div>
+        <RouterLink to="/log">Лог</RouterLink>
+    </div>
+
+    <div>
         <button @click="exit()">Выход</button>
     </div>
 </template>

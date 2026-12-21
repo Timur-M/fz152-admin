@@ -67,7 +67,25 @@
         updPrices();
     }
     
-
+    async function delDiscount(id){
+        if(confirm('Вы уверены?')){
+            let url = import.meta.env.VITE_HOST + '/admin_api/v1/del_discount';
+            let response = await fetch(url,{
+                method: 'POST',
+                headers: new Headers({'content-type': 'application/json'}),
+                body: JSON.stringify({
+                    jwt: localStorage.getItem('jwt'),
+                    id: id,
+                })
+            });
+            let result = await response.json()
+            if(result.status == 'ok'){
+                getPrices()
+            } else {
+                console.log(result.error_text)
+            }
+        }
+    }
     
     
 </script>
@@ -90,6 +108,7 @@
             <span>{{ d.d_type }}</span>
             кол-во: <input type="text" v-model="data.discounts[i].qty"> шт.
             скидка: <input type="text" v-model="data.discounts[i].percent"> %
+            <button @click="delDiscount(d.id)">Удалить</button>
         </div>
         <div>
             <select v-model="data.newRowType">

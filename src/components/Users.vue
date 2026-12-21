@@ -50,7 +50,24 @@
         getUsers(1)
     }
 
-    
+    async function delUser(id){
+        
+        let url = import.meta.env.VITE_HOST + '/admin_api/v1/del_user';
+        let response = await fetch(url,{
+            method: 'POST',
+            headers: new Headers({'content-type': 'application/json'}),
+            body: JSON.stringify({
+                jwt: localStorage.getItem('jwt'),
+                id: id,
+            })
+        });
+        let result = await response.json();
+        if(result.status == 'ok'){
+            getUsers()
+        } else {
+            console.log(result.error_text)
+        }
+    }
     
 </script>
 
@@ -69,7 +86,7 @@
         <td>Дата регистрации <button @click="setListOrder()">{{ data.list_order_icon }}</button></td>
         <td>e-mail</td>
         <td>Баланс</td>
-        
+        <td></td>
         
     </tr>
     </thead>
@@ -80,7 +97,7 @@
         <td>{{ u.date_add }}</td>
         <td>{{ u.email }}</td>
         <td>{{ u.balance }}</td>
-        
+        <td><button @click="delUser(u.id)">Удалить</button></td>
         
         
     </tr>

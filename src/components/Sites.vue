@@ -37,7 +37,25 @@
         }
     }
 
-    
+    async function delSite(id){
+        if(confirm('Вы уверены?')){
+            let url = import.meta.env.VITE_HOST + '/admin_api/v1/del_site';
+            let response = await fetch(url,{
+                method: 'POST',
+                headers: new Headers({'content-type': 'application/json'}),
+                body: JSON.stringify({
+                    jwt: localStorage.getItem('jwt'),
+                    id: id,
+                })
+            });
+            let result = await response.json();
+            if(result.status == 'ok'){
+                getSites()
+            } else {
+                console.log(result.error_text)
+            }
+        }
+    }
 
     
     
@@ -57,7 +75,7 @@
             <td>Пользователь</td>
             <td>152-ФЗ</td>
             <td>Безопасность</td>
-            
+            <td></td>
         </tr>
         </thead>
         <tbody>
@@ -68,7 +86,7 @@
             <td>{{ s.user_email }}</td>
             <td>{{ s.last_checks && s.last_checks['152'] ? s.last_checks['152'] : '' }}</td>
             <td>{{ s.last_checks && s.last_checks['sec'] ? s.last_checks['sec'] : '' }}</td>
-            
+            <td><button @click="delSite(s.id)">Удалить</button></td>
             
         </tr>
         </tbody>

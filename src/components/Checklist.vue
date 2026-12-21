@@ -5,7 +5,7 @@
     const route = useRoute()
 
     let data = reactive({
-        result: { ai: {checks:[]}},
+        result: { ai: {checks:[]}, result:{checks:[]}},
         site_url: '',
         check_type: '',
     })

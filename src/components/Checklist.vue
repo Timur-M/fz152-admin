@@ -38,14 +38,30 @@
 
     <h1>Рекомендации по {{ data.check_type == '152' ? '152-ФЗ' : 'безопасности' }} для сайта {{ data.site_url }}</h1>
     
-    <div v-for="c,i in data.result.ai.checks">{{ c.comment }}</div>
+    <div v-if="data.check_type == '152'">
+        <div v-for="c,i in data.result.ai.checks">{{ c.comment }}</div>
 
-    <div v-for="c,i in data.result.ai.plan" class="mt-3">
-        
-        <label><input type="checkbox" v-model="i.ok"> {{ c.who }} {{ c.text }}</label>
-        
+        <div v-for="c,i in data.result.ai.plan" class="mt-3">
+            
+            <label><input type="checkbox" v-model="i.ok"> {{ c.who }} {{ c.text }}</label>
+            
+        </div>
+
+        <div class="mt-3">{{ data.result.ai.summary }}</div>
     </div>
 
-    <div class="mt-3">{{ data.result.ai.summary }}</div>
+    <div v-else>
+        <div v-for="c,i in data.result.result.checks">
+            <h4>{{ c.title }}</h4>
+            <div v-for="i in c.items">
+                <span>[{{ i.ok ? 'v' :'x' }}]</span> <span>{{ i.text }}</span>
+            </div>
+            <div><i>{{ c.advice }}</i></div>
+            <div>{{ c.summary }}</div>
+            
+        </div>
+    </div>
+
+    
 
 </template>

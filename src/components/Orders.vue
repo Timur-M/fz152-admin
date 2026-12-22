@@ -121,11 +121,11 @@
         <td>{{ o.amount }}</td>
         <td>{{ o.from_balance }}</td>
         <td>{{ o.user_email}}</td>
-        <td>{{ o.status}}</td>
+        <td>{{ o.status >= 0 ? (o.status > 0 ? 'оплачен' : 'не оплачен') : 'возвращен'}}</td>
         <td>{{ o.is_auto_pay}}</td>
         <td>{{ o.qtys && o.qtys['pack_152'] ? o.qtys['pack_152'] : ''}}</td>
         <td>{{ o.qtys && o.qtys['pack_sec'] ? o.qtys['pack_sec'] : ''}}</td>
-        <td><button @click="refund(o.id)">Вернуть</button></td>
+        <td><button v-if="o.status >= 0" @click="refund(o.id)">Вернуть</button></td>
         
         
     </tr>

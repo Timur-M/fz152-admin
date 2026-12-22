@@ -1,5 +1,4 @@
 import { createApp } from 'vue'
-import './style.css'
 import App from './App.vue'
 
 import Login from './components/Login.vue'
@@ -18,6 +17,7 @@ import Log from './components/Log.vue'
 
 import "bootstrap/dist/css/bootstrap.min.css"
 import "bootstrap"
+import './style.css'
 
 import { createWebHashHistory , createWebHistory, createRouter } from 'vue-router'
 

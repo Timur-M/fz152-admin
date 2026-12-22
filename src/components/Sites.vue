@@ -1,6 +1,7 @@
 <script setup>
 
     import { ref, reactive, onMounted } from 'vue'
+    import { readableUrl } from '../readableUrl'
     import { useRoute, useRouter } from 'vue-router'
     import Pager from './Pager.vue'
 
@@ -63,39 +64,41 @@
 
 <template>
 
-    <h1>Cайты</h1>
+    <h1>Сайты</h1>
 
-    <div>
-        <input type="text" v-model="data.search"><button @click="getSites(1)">></button> поиск по URL, email
+    <div class="admin-search">
+        <label class="field">
+            <span>Поиск по URL, email</span>
+            <input type="text" v-model="data.search" placeholder="url или email">
+        </label>
+        <button type="button" @click="getSites(1)">Найти</button>
     </div>
-    <table class="tbl">
-    <thead>
-        <tr>
-            <td>URL</td>
-            <td>Пользователь</td>
-            <td>152-ФЗ</td>
-            <td>Безопасность</td>
-            <td></td>
-        </tr>
+
+    <div class="pay-table-wrap">
+        <table class="tbl pay-table">
+        <thead>
+            <tr>
+                <td>URL</td>
+                <td>Пользователь</td>
+                <td>152-ФЗ</td>
+                <td>Безопасность</td>
+                <td></td>
+            </tr>
         </thead>
         <tbody>
-        
-        <tr v-for="s in data.sites">
-            
-            <td><RouterLink :to="'/results/'+s.id">{{ s.url }}</RouterLink></td>
-            <td>{{ s.user_email }}</td>
-            <td>{{ s.last_checks && s.last_checks['152'] ? s.last_checks['152'] : '' }}</td>
-            <td>{{ s.last_checks && s.last_checks['sec'] ? s.last_checks['sec'] : '' }}</td>
-            <td><button @click="delSite(s.id)">Удалить</button></td>
-            
-        </tr>
+            <tr v-for="s in data.sites" :key="s.id">
+                <td><RouterLink :to="'/results/'+s.id">{{ readableUrl(s.url) }}</RouterLink></td>
+                <td>{{ s.user_email }}</td>
+                <td>{{ s.last_checks && s.last_checks['152'] ? s.last_checks['152'] : '' }}</td>
+                <td>{{ s.last_checks && s.last_checks['sec'] ? s.last_checks['sec'] : '' }}</td>
+                <td><button type="button" class="btn--danger" @click="delSite(s.id)">Удалить</button></td>
+            </tr>
         </tbody>
-    </table>
+        </table>
+    </div>
 
     <div class="mt-3">
         <Pager :pages = "data.total_pages" :page = "data.page" :func="getSites" />
     </div>
-    
-
     
 </template>

@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [vue()],
   server: {
-    host: 'fz152-admin.loc',
+    host: 'localhost',
 	port: 5177
   },
 })

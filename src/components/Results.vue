@@ -1,6 +1,7 @@
 <script setup>
 
     import { ref, reactive, onMounted } from 'vue'
+    import { readableUrl } from '../readableUrl'
     import { useRoute, useRouter } from 'vue-router'
     import Pager from './Pager.vue'
 
@@ -55,38 +56,33 @@
 </script>
 
 <template>
+    <div class="results">
+        <header class="results__head">
+            <h1>Результаты</h1>
+            <p v-if="data.site.url" class="results__url">{{ readableUrl(data.site.url) }}</p>
+        </header>
 
-    <h1>Результаты {{ data.site.url }}</h1>
-    <table class="tbl">
-    <thead>
-    <tr>
+        <div class="pay-table-wrap">
+            <table class="tbl pay-table">
+            <thead>
+            <tr>
+                <td>Дата</td>
+                <td>Сумма</td>
+                <td></td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="r in data.results" :key="r.id || r.recom_url_token">
+                <td>{{ r.date_time }}</td>
+                <td class="pay-table__amount">{{ r.amount }}</td>
+                <td><RouterLink :to="'/checklist/'+r.recom_url_token">Результат проверки по {{ r.check_type == '152' ? '152-ФЗ' : 'Безопасности' }}</RouterLink></td>
+            </tr>
+            </tbody>
+            </table>
+        </div>
         
-        <td>Дата</td>
-        <td>Сумма</td>
-        <td></td>
-        
-        
-        
-        
-    </tr>
-    </thead>
-    <tbody>
-    <tr v-for="r in data.results">
-        
-        <td>{{ r.date_time }}</td>
-        <td>{{ r.amount }}</td>
-        <td><RouterLink :to="'/checklist/'+r.recom_url_token">Результат проверки по {{ r.check_type == '152' ? '152-ФЗ' : 'Безопасности' }}</RouterLink></td>
-        
-
-    </tr>
-    </tbody>
-    </table>
-    
-    <!-- <div class="mt-3">
-        <Pager :pages = "data.total_pages" :page = "data.page" :func="getOrders" />
-    </div> -->
-    
-
-    
-
+        <!-- <div class="mt-3">
+            <Pager :pages = "data.total_pages" :page = "data.page" :func="getOrders" />
+        </div> -->
+    </div>
 </template>

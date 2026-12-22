@@ -1,3 +1,4 @@
+import { authState } from "./authState";
 export default async function auth(to, from){
     if (to.meta.requiresAuth) {
         
@@ -40,6 +41,8 @@ export default async function auth(to, from){
             if(result.status == 'not_found'){
                 return '/login?return='+to.path
             }
+
+            authState.isAuth = true
 
         } else {
             return '/login?return='+to.path

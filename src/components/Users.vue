@@ -69,49 +69,82 @@
             }
         }
     }
+
+    function splitDate(value){
+        const text = String(value || '').trim()
+        const parts = text.split(/\s+/)
+        return { day: parts[0] || text || '—', time: parts[1] || '' }
+    }
+
+    function dash(value){
+        return value === null || value === undefined || value === '' ? '—' : value
+    }
+
+    function money(amount){
+        const value = Number(amount)
+        if (!Number.isFinite(value)) return dash(amount)
+        return new Intl.NumberFormat('ru-RU').format(value)
+    }
     
 </script>
 
 <template>
+    <div class="users-page">
+        <h1>Пользователи</h1>
 
-    <h1>Пользователи</h1>
+        <div class="users-search">
+            <label class="field">
+                <span>Поиск по email</span>
+                <input type="text" v-model="data.search" placeholder="email" @keyup.enter="getUsers(1)">
+            </label>
+            <button type="button" @click="getUsers(1)">Найти</button>
+        </div>
 
-    <div>
-        <input type="text" v-model="data.search"><button @click="getUsers(1)">></button> поиск по email
+        <div class="pay-table-wrap users-table-wrap">
+            <table class="tbl users-table">
+                <thead>
+                    <tr>
+                        <td>ID</td>
+                        <td>Админ</td>
+                        <td>
+                            <button type="button" class="sort-btn" @click="setListOrder()">
+                                Дата регистрации
+                                <span>{{ data.list_order == 'DESC' ? '↓' : '↑' }}</span>
+                            </button>
+                        </td>
+                        <td>Email</td>
+                        <td>Телефон</td>
+                        <td>Баланс</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="u in data.users" :key="u.id">
+                        <td class="users-table__id">{{ u.id }}</td>
+                        <td>
+                            <span class="pay-status" :class="u.is_admin == 1 ? 'pay-status--1' : 'pay-status--0'">
+                                {{ u.is_admin == 1 ? 'да' : 'нет' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="users-table__date">
+                                <span>{{ splitDate(u.date_add).day }}</span>
+                                <span class="users-table__time">{{ splitDate(u.date_add).time }}</span>
+                            </div>
+                        </td>
+                        <td class="users-table__email" :title="u.email">{{ dash(u.email) }}</td>
+                        <td class="users-table__phone">{{ dash(u.phone) }}</td>
+                        <td class="users-table__balance">{{ money(u.balance) }} ₽</td>
+                        <td class="users-table__action">
+                            <button type="button" class="btn--danger" @click="delUser(u.id)">Удалить</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3">
+            <Pager :pages="data.total_pages" :page="data.page" :func="getUsers" />
+        </div>
     </div>
-
-    <table class="tbl">
-    <thead>
-    <tr>
-        <td>#ID</td>
-        <td>Админ</td>
-        <td>Дата регистрации <button @click="setListOrder()">{{ data.list_order_icon }}</button></td>
-        <td>e-mail</td>
-        <td>телефон</td>
-        <td>Баланс</td>
-        <td></td>
-        
-    </tr>
-    </thead>
-    <tbody>
-    <tr v-for="u in data.users">
-        
-        <td>{{ u.id }}</td>
-        <td>{{ u.is_admin }}</td>
-        <td>{{ u.date_add }}</td>
-        <td>{{ u.email }}</td>
-        <td>{{ u.phone }}</td>
-        <td>{{ u.balance }}</td>
-        <td><button @click="delUser(u.id)">Удалить</button></td>
-        
-        
-    </tr>
-    </tbody>
-    </table>
-    
-    <div class="mt-3">
-        <Pager :pages = "data.total_pages" :page = "data.page" :func="getUsers" />
-    </div>
-
-    
 </template>

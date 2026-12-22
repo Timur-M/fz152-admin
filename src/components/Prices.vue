@@ -86,43 +86,97 @@
             }
         }
     }
-    
+
+    function typeLabel(type){
+        if (type == '152') return '152-ФЗ'
+        if (type == 'sec') return 'Безопасность'
+        return type
+    }
     
 </script>
 
 <template>
+    <div class="prices-page">
+        <h1>Цены и скидки</h1>
 
-    <h1>Цены и скидки</h1>
-    
-    <div>
-        <div>
-            1 проверка по 152-ФЗ <input type="text" v-model="data.prices['152']"> ₽
-        </div>
-        <div>
-            1 проверка по безопасности <input type="text" v-model="data.prices['sec']"> ₽
+        <section class="prices-card">
+            <h2>Стоимость проверок</h2>
+            <div class="prices-grid">
+                <label class="prices-item">
+                    <span>1 проверка по 152-ФЗ</span>
+                    <div class="prices-item__control">
+                        <input type="text" v-model="data.prices['152']">
+                        <em>₽</em>
+                    </div>
+                </label>
+                <label class="prices-item">
+                    <span>1 проверка по безопасности</span>
+                    <div class="prices-item__control">
+                        <input type="text" v-model="data.prices['sec']">
+                        <em>₽</em>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+        <section class="prices-card">
+            <h2>Скидки на пакеты</h2>
+            <div v-if="data.discounts.length" class="pay-table-wrap">
+                <table class="tbl prices-table">
+                    <thead>
+                        <tr>
+                            <td>Тип</td>
+                            <td>Количество</td>
+                            <td>Скидка</td>
+                            <td></td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="d,i in data.discounts" :key="d.id || i">
+                            <td>{{ typeLabel(d.d_type) }}</td>
+                            <td>
+                                <div class="prices-item__control">
+                                    <input type="text" v-model="data.discounts[i].qty">
+                                    <em>шт.</em>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="prices-item__control">
+                                    <input type="text" v-model="data.discounts[i].percent">
+                                    <em>%</em>
+                                </div>
+                            </td>
+                            <td class="prices-table__action">
+                                <button type="button" class="btn--danger" @click="delDiscount(d.id)">Удалить</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p v-else class="pay-empty">Скидок пока нет.</p>
+
+            <div class="discount-add">
+                <label class="field">
+                    <span>Тип</span>
+                    <select v-model="data.newRowType">
+                        <option value="152">152-ФЗ</option>
+                        <option value="sec">Безопасность</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Количество</span>
+                    <input type="text" v-model="data.newRowQty">
+                </label>
+                <label class="field">
+                    <span>Скидка, %</span>
+                    <input type="text" v-model="data.newRowPercent">
+                </label>
+                <button type="button" @click="addRow()">Добавить</button>
+            </div>
+        </section>
+
+        <div class="settings__actions">
+            <button type="button" @click="updPrices()">Сохранить</button>
         </div>
     </div>
-
-    <div>
-        <div v-for="d,i in data.discounts">
-            <span>{{ d.d_type }}</span>
-            кол-во: <input type="text" v-model="data.discounts[i].qty"> шт.
-            скидка: <input type="text" v-model="data.discounts[i].percent"> %
-            <button @click="delDiscount(d.id)">Удалить</button>
-        </div>
-        <div>
-            <select v-model="data.newRowType">
-                <option value="152">152</option>
-                <option value="sec">sec</option>
-            </select>
-            <input type="text" v-model="data.newRowQty"> шт., 
-            <input type="text" v-model="data.newRowPercent"> %
-            <button @click="addRow()">Добавить</button>
-        </div>
-    </div>
-
-    <div><button @click="updPrices()">Сохранить</button></div>
-    
-
-    
 </template>

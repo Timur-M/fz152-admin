@@ -66,74 +66,123 @@
             console.log(result.error_text)
         }
     }
-    
 
-    
-    
+    function money(amount){
+        const value = Number(amount)
+        if (!Number.isFinite(value)) return '0'
+        return new Intl.NumberFormat('ru-RU').format(value)
+    }
+
+    function statusText(status){
+        if (status >= 0) return status > 0 ? 'оплачен' : 'не оплачен'
+        return 'возвращен'
+    }
+
+    function statusClass(status){
+        if (status > 0) return 'pay-status--1'
+        if (status >= 0) return 'pay-status--0'
+        return 'pay-status--refund'
+    }
+
+    function packQty(order, key){
+        return order.qtys && order.qtys[key] ? order.qtys[key] : '—'
+    }
+
+    function splitDate(value){
+        const text = String(value || '').trim()
+        const parts = text.split(/\s+/)
+        return { day: parts[0] || text, time: parts[1] || '' }
+    }
+
 </script>
 
 <template>
+    <div class="orders-page">
+        <h1>Платежи</h1>
 
-    <h1>Платежи</h1>
+        <div class="orders-filters">
+            <label class="field">
+                <span>С даты</span>
+                <input type="date" v-model="data.from">
+            </label>
+            <label class="field">
+                <span>По дату</span>
+                <input type="date" v-model="data.to">
+            </label>
+            <label class="field">
+                <span>Порядок по дате</span>
+                <select v-model="data.date_order">
+                    <option value="ASC">Возрастания</option>
+                    <option value="DESC">Убывания</option>
+                    <option value="NONE">Без сортировки</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Сумма с</span>
+                <input type="number" v-model="data.sum_from">
+            </label>
+            <label class="field">
+                <span>Сумма по</span>
+                <input type="number" v-model="data.sum_to">
+            </label>
+            <label class="field">
+                <span>Порядок по сумме</span>
+                <select v-model="data.sum_order">
+                    <option value="ASC">Возрастания</option>
+                    <option value="DESC">Убывания</option>
+                    <option value="NONE">Без сортировки</option>
+                </select>
+            </label>
+            <button type="button" @click="getOrders()">Найти</button>
+        </div>
 
-    <div>
-        с даты <input type="date" v-model="data.from">
-        по дату <input type="date" v-model="data.to">
-        в порядке <select v-model="data.date_order">
-            <option value="ASC">Возрастания</option>
-            <option value="DESC">Убывания</option>
-            <option value="NONE">Без сортировки</option>
-        </select>
+        <div class="pay-table-wrap orders-table-wrap">
+            <table class="tbl orders-table">
+                <thead>
+                    <tr>
+                        <td>ID</td>
+                        <td>Дата</td>
+                        <td>Сумма</td>
+                        <td>С баланса</td>
+                        <td>Пользователь</td>
+                        <td>Статус</td>
+                        <td>Авто</td>
+                        <td>Пакеты</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="o in data.orders" :key="o.id">
+                        <td class="orders-table__id">{{ o.id }}</td>
+                        <td>
+                            <div class="orders-table__date">
+                                <span>{{ splitDate(o.date_create).day }}</span>
+                                <span class="orders-table__time">{{ splitDate(o.date_create).time }}</span>
+                            </div>
+                        </td>
+                        <td class="pay-table__amount">{{ money(o.amount) }} ₽</td>
+                        <td class="orders-table__num">{{ money(o.from_balance) }} ₽</td>
+                        <td class="orders-table__email" :title="o.user_email">{{ o.user_email }}</td>
+                        <td>
+                            <span class="pay-status" :class="statusClass(o.status)">{{ statusText(o.status) }}</span>
+                        </td>
+                        <td class="orders-table__num">{{ Number(o.is_auto_pay) ? 'да' : 'нет' }}</td>
+                        <td>
+                            <div class="orders-table__packs">
+                                <span>152: <b class="qty-num">{{ packQty(o, 'pack_152') }}</b></span>
+                                <span>без: <b class="qty-num">{{ packQty(o, 'pack_sec') }}</b></span>
+                            </div>
+                        </td>
+                        <td class="orders-table__action">
+                            <button v-if="o.status >= 0" type="button" class="btn btn--ghost btn--sm" @click="refund(o.id)">Вернуть</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3">
+            <Pager :pages="data.total_pages" :page="data.page" :func="getOrders" />
+        </div>
     </div>
-    <div>
-        сумма с <input type="number" v-model="data.sum_from">
-        по <input type="number" v-model="data.sum_to">
-        в порядке <select v-model="data.sum_order">
-            <option value="ASC">Возрастания</option>
-            <option value="DESC">Убывания</option>
-            <option value="NONE">Без сортировки</option>
-        </select>
-    </div>
-
-    <div><button @click="getOrders()">Найти</button></div>
-
-    <table class="tbl">
-    <thead>
-    <tr>
-        <td>id</td>
-        <td>Дата создания</td>
-        <td>Сумма</td>
-        <td>Сумма с баланса</td>
-        <td>Пользователь</td>
-        <td>Статус</td>
-        <td>Автоплатеж</td>
-        <td>Кол-во проверок 152-ФЗ</td>
-        <td>Кол-во проверок Безопасность</td>
-        <td></td>
-        
-    </tr>
-    </thead>
-    <tbody>
-    <tr v-for="o in data.orders">
-        
-        <td>{{ o.id }}</td>
-        <td>{{ o.date_create }}</td>
-        <td>{{ o.amount }}</td>
-        <td>{{ o.from_balance }}</td>
-        <td>{{ o.user_email}}</td>
-        <td>{{ o.status >= 0 ? (o.status > 0 ? 'оплачен' : 'не оплачен') : 'возвращен'}}</td>
-        <td>{{ o.is_auto_pay}}</td>
-        <td>{{ o.qtys && o.qtys['pack_152'] ? o.qtys['pack_152'] : ''}}</td>
-        <td>{{ o.qtys && o.qtys['pack_sec'] ? o.qtys['pack_sec'] : ''}}</td>
-        <td><button v-if="o.status >= 0" @click="refund(o.id)">Вернуть</button></td>
-        
-        
-    </tr>
-    </tbody>
-    </table>
-    
-    <div class="mt-3">
-        <Pager :pages = "data.total_pages" :page = "data.page" :func="getOrders" />
-    </div>
-    
 </template>

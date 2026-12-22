@@ -42,31 +42,34 @@
 </script>
 
 <template>
+    <section class="auth">
+        <h1 class="auth__title">Регистрация</h1>
+        <p class="auth__lead">Кабинет создаётся по email. Пароль задаёте вы.</p>
 
-    <div v-if="!data.step2">
-        <div>
-            <input type="text" v-model="data.email" placeholder="email">
-            <input type="password" v-model="data.password" placeholder="пароль">
-            <input type="password" v-model="data.password2" placeholder="повторите пароль">
-            <button type="button" @click="register()">Зарегистрироваться</button>
+        <div v-if="!data.step2" class="card">
+            <label class="field">
+                <span>Email</span>
+                <input type="text" v-model="data.email" placeholder="name@company.ru" autocomplete="username">
+            </label>
+            <label class="field">
+                <span>Пароль</span>
+                <input type="password" v-model="data.password" placeholder="пароль" autocomplete="new-password">
+            </label>
+            <label class="field">
+                <span>Повторите пароль</span>
+                <input type="password" v-model="data.password2" placeholder="повторите пароль" autocomplete="new-password">
+            </label>
+            <button class="btn btn--block" type="button" @click="register()">Зарегистрироваться</button>
+            <p v-if="data.warning" class="form-error">Пароли не совпадают</p>
+            <p v-if="data.error" class="form-error">Внутренняя ошибка сервера. Попробуйте еще раз.</p>
+            <p class="auth__links">
+                <RouterLink to="/login">Уже есть кабинет? Войти</RouterLink>
+            </p>
         </div>
 
-        <div>
-            Или выполните <RouterLink to="/login">Вход</RouterLink>
+        <div v-else class="card">
+            Для завершения регистрации зайдите в указанную вами почту,
+            найдите письмо от сайта 152фз.рус и перейдите по ссылке в письме.
         </div>
-    </div>
-
-    <div v-if="data.step2">
-        Для завершения регистрации зайдите в указанную вами почту, 
-        найдите письмо от сайта 152фз.рус и перейдите по ссылке в письме
-    </div>
-
-    <div v-if="data.warning">
-        Пароли не совпадают
-    </div>
-
-    <div v-if="data.error">
-        Внутренняя ошибка сервера. Попробуйте еще раз.
-    </div>
-    
+    </section>
 </template>

@@ -4,10 +4,18 @@
     import { useRoute, useRouter } from 'vue-router'
     import Pager from './Pager.vue'
 
+    const now = new Date();
+
     let data = reactive({
         orders: [],
         total_pages: 0,
         page: 1,
+        from: '2026-12-01',
+        to: now.getFullYear()+'-'+String(now.getMonth() + 1).padStart(2, '0')+'-'+String(now.getDate()).padStart(2, '0'),
+        sum_from: 0,
+        sum_to: 0,
+        date_order: 'DESC',
+        sum_order: 'NONE',
     })
 
     onMounted(() => {
@@ -22,7 +30,13 @@
             headers: new Headers({'content-type': 'application/json'}),
             body: JSON.stringify({
                 jwt: localStorage.getItem('jwt'),
-                page: data.page
+                page: data.page,
+                from: data.from,
+                to: data.to,
+                sum_from: data.sum_from,
+                sum_to: data.sum_to,
+                date_order: data.date_order,
+                sum_order: data.sum_order,
             })
         });
         let result = await response.json();
@@ -34,6 +48,24 @@
         }
     }
 
+    async function refund(order_id){
+        
+        let url = import.meta.env.VITE_HOST + '/admin_api/v1/refund_order';
+        let response = await fetch(url,{
+            method: 'POST',
+            headers: new Headers({'content-type': 'application/json'}),
+            body: JSON.stringify({
+                jwt: localStorage.getItem('jwt'),
+                id:order_id,
+            })
+        });
+        let result = await response.json();
+        if(result.status == 'ok'){
+            getOrders()
+        } else {
+            console.log(result.error_text)
+        }
+    }
     
 
     
@@ -43,6 +75,28 @@
 <template>
 
     <h1>Платежи</h1>
+
+    <div>
+        с даты <input type="date" v-model="data.from">
+        по дату <input type="date" v-model="data.to">
+        в порядке <select v-model="data.date_order">
+            <option value="ASC">Возрастания</option>
+            <option value="DESC">Убывания</option>
+            <option value="NONE">Без сортировки</option>
+        </select>
+    </div>
+    <div>
+        сумма с <input type="number" v-model="data.sum_from">
+        по <input type="number" v-model="data.sum_to">
+        в порядке <select v-model="data.sum_order">
+            <option value="ASC">Возрастания</option>
+            <option value="DESC">Убывания</option>
+            <option value="NONE">Без сортировки</option>
+        </select>
+    </div>
+
+    <div><button @click="getOrders()">Найти</button></div>
+
     <table class="tbl">
     <thead>
     <tr>
@@ -55,7 +109,7 @@
         <td>Автоплатеж</td>
         <td>Кол-во проверок 152-ФЗ</td>
         <td>Кол-во проверок Безопасность</td>
-        
+        <td></td>
         
     </tr>
     </thead>
@@ -71,7 +125,7 @@
         <td>{{ o.is_auto_pay}}</td>
         <td>{{ o.qtys && o.qtys['pack_152'] ? o.qtys['pack_152'] : ''}}</td>
         <td>{{ o.qtys && o.qtys['pack_sec'] ? o.qtys['pack_sec'] : ''}}</td>
-        
+        <td><button @click="refund(o.id)">Вернуть</button></td>
         
         
     </tr>

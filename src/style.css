@@ -538,6 +538,19 @@ label { color: var(--text); }
   color: #fecaca;
 }
 
+.refund-modal {
+  width: min(400px, 100%);
+}
+
+.refund-modal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: -6px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .side nav a.is-active,
 .side nav a.router-link-exact-active {
   position: relative;

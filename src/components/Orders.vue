@@ -16,6 +16,9 @@
         sum_to: 0,
         date_order: 'DESC',
         sum_order: 'NONE',
+        refundAsk: false,
+        refundOrder: null,
+        refunding: false,
     })
 
     onMounted(() => {
@@ -48,7 +51,22 @@
         }
     }
 
-    async function refund(order_id){
+    function askRefund(order){
+        if (Number(order.status) <= 0) return
+        data.refundOrder = order
+        data.refundAsk = true
+    }
+
+    function cancelRefund(){
+        if (data.refunding) return
+        data.refundAsk = false
+        data.refundOrder = null
+    }
+
+    async function refund(){
+        if (!data.refundOrder || data.refunding) return
+        const order_id = data.refundOrder.id
+        data.refunding = true
         
         let url = import.meta.env.VITE_HOST + '/admin_api/v1/refund_order';
         let response = await fetch(url,{
@@ -60,8 +78,12 @@
             })
         });
         let result = await response.json();
+        data.refunding = false
         if(result.status == 'ok'){
-            getOrders()
+            const order = data.orders.find((o) => o.id == order_id)
+            if (order) order.status = -1
+            data.refundAsk = false
+            data.refundOrder = null
         } else {
             console.log(result.error_text)
         }
@@ -74,13 +96,16 @@
     }
 
     function statusText(status){
-        if (status >= 0) return status > 0 ? 'оплачен' : 'не оплачен'
+        const value = Number(status)
+        if (value > 0) return 'оплачен'
+        if (value === 0) return 'не оплачен'
         return 'возвращен'
     }
 
     function statusClass(status){
-        if (status > 0) return 'pay-status--1'
-        if (status >= 0) return 'pay-status--0'
+        const value = Number(status)
+        if (value > 0) return 'pay-status--1'
+        if (value === 0) return 'pay-status--0'
         return 'pay-status--refund'
     }
 
@@ -174,7 +199,7 @@
                             </div>
                         </td>
                         <td class="orders-table__action">
-                            <button v-if="o.status >= 0" type="button" class="btn btn--ghost btn--sm" @click="refund(o.id)">Вернуть</button>
+                            <button v-if="Number(o.status) > 0" type="button" class="btn btn--ghost btn--sm" @click="askRefund(o)">Вернуть</button>
                         </td>
                     </tr>
                 </tbody>
@@ -183,6 +208,20 @@
 
         <div class="mt-3">
             <Pager :pages="data.total_pages" :page="data.page" :func="getOrders" />
+        </div>
+
+        <div v-if="data.refundAsk && data.refundOrder" class="exit-modal" role="dialog" aria-modal="true" @click.self="cancelRefund">
+            <div class="exit-modal__card refund-modal">
+                <p>Вернуть платёж №{{ data.refundOrder.id }}?</p>
+                <div class="refund-modal__meta">
+                    <span>{{ money(data.refundOrder.amount) }} ₽</span>
+                    <span>{{ data.refundOrder.user_email }}</span>
+                </div>
+                <div class="exit-modal__actions">
+                    <button type="button" class="btn btn--ghost" :disabled="data.refunding" @click="cancelRefund">Отмена</button>
+                    <button type="button" class="exit-modal__yes" :disabled="data.refunding" @click="refund">Вернуть</button>
+                </div>
+            </div>
         </div>
     </div>
 </template>
